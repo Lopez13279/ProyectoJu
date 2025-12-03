@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Conductor: {{ (authService.getSession())?.placa || 'Desconocido' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="dashboard">
+    <section class="control-panel">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Panel de recorridos</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item lines="none" class="select-item">
+            <ion-label position="stacked">Selecciona una ruta</ion-label>
+            <ion-select 
+              placeholder="Elige ruta de recolección" 
+              #routeId 
+              interface="action-sheet"
+              (ionChange)="onRouteSelected(routeId.value)"
+            >
+              <ion-select-option *ngFor="let route of routesSignal()" [value]="route.id">
+                {{ route.nombre_ruta }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-button
+            expand="block"
+            color="success"
+            size="large"
+            (click)="iniciarRecorrido(routeId.value)"
+            [disabled]="isTracking() || !routeId.value"
+          >
+            <ion-icon name="play-circle-outline" slot="start"></ion-icon>
+            INICIAR RECORRIDO
+          </ion-button>
+
+          <ion-button
+            expand="block"
+            color="danger"
+            size="large"
+            (click)="finalizarRecorrido()"
+            [disabled]="!isTracking()"
+          >
+            <ion-icon name="stop-circle-outline" slot="start"></ion-icon>
+            FINALIZAR RECORRIDO
+          </ion-button>
+
+          @if (isTracking() && activeRecorrido()) {
+            <div class="tracking-info">
+              <ion-badge color="success">
+                <ion-icon name="radio-outline"></ion-icon>
+                Recorrido activo
+              </ion-badge>
+              <p>Ruta: {{ activeRecorrido()?.ruta?.nombre_ruta }}</p>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      @if (proximidad) {
+        <app-position-tracker [proximidad]="proximidad" [tracking]="isTracking()"></app-position-tracker>
+      }
+    </section>
+
+    <section class="map-section">
+      <app-map
+        [center]="mapCenter()"
+        [vehiclePosition]="positions.length ? positions[positions.length - 1] : null"
+        [positions]="positions"
+        [routeShape]="selectedRoute()?.shape"
+        [routeColor]="selectedRouteColor()"
+      ></app-map>
+    </section>
+  </div>
+</ion-content>

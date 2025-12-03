@@ -1,0 +1,11 @@
+<ion-content class="ion-padding">
+  <ion-list>
+    <ion-item *ngFor="let ruta of routes">
+      <ion-label>
+        <h2>{{ ruta.nombre_ruta }}</h2>
+        <p>ID: {{ ruta.id }}</p>
+      </ion-label>
+      <ion-badge *ngIf="ruta.color_hex" [style.background]="ruta.color_hex">Color</ion-badge>
+    </ion-item>
+  </ion-list>
+</ion-content>

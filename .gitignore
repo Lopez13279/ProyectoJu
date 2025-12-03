@@ -1,0 +1,15 @@
+# NO SUBIR ARCHIVOS GIGANTES
+.angular/
+node_modules/
+dist/
+build/
+www/
+android/
+ios/
+
+# Ionic / Capacitor
+*.log
+*.tmp
+
+# IDE
+.vscode/

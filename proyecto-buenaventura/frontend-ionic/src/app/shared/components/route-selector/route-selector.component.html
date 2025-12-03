@@ -1,0 +1,26 @@
+<ion-list *ngIf="routes.length; else empty">
+  <ion-item
+    button
+    detail
+    *ngFor="let route of routes"
+    (click)="onSelect(route.id)"
+    [color]="route.id === selectedRouteId ? 'primary' : undefined"
+  >
+    <ion-label>
+      <h2>{{ route.nombre_ruta }}</h2>
+      <p *ngIf="route.color_hex">Color: {{ route.color_hex }}</p>
+    </ion-label>
+    <ion-icon name="navigate-outline" slot="end"></ion-icon>
+  </ion-item>
+</ion-list>
+
+<ng-template #empty>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>No hay rutas disponibles</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      Configura rutas desde el panel de administración para comenzar.
+    </ion-card-content>
+  </ion-card>
+</ng-template>

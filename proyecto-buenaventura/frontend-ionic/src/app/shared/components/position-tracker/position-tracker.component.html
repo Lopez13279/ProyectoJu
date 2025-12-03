@@ -1,0 +1,49 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>Estado del camión</ion-card-title>
+    <ion-card-subtitle *ngIf="lastUpdate">
+      Última actualización: {{ lastUpdate | date: 'shortTime' }}
+    </ion-card-subtitle>
+  </ion-card-header>
+
+  <ion-card-content *ngIf="proximidad; else noData">
+    <div class="status" [class.tracking]="tracking">
+      <ion-badge [color]="tracking ? 'success' : 'medium'">
+        {{ tracking ? 'Tracking activo' : 'Tracking detenido' }}
+      </ion-badge>
+    </div>
+
+    <div class="estado">
+      <ion-chip [color]="proximidad?.estado === 'CERCA' ? 'success' : 'warning'">
+        {{ proximidad?.estado }}
+      </ion-chip>
+    </div>
+
+    <ion-list>
+      <ion-item>
+        <ion-label>
+          <h3>Distancia</h3>
+          <p>{{ proximidad?.distancia | number: '1.0-0' }} m</p>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <h3>ETA</h3>
+          <p>{{ proximidad?.eta | number: '1.0-0' }} minutos</p>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <h3>Dirección</h3>
+          <p>{{ proximidad?.direccion }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ion-card-content>
+
+  <ng-template #noData>
+    <ion-card-content>
+      No hay datos de proximidad disponibles aún.
+    </ion-card-content>
+  </ng-template>
+</ion-card>

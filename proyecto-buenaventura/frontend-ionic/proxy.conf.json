@@ -1,0 +1,10 @@
+{
+  "/api-external": {
+    "target": "https://apirecoleccion.gonzaloandreslucio.com/api",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api-external": ""
+    }
+  }
+}

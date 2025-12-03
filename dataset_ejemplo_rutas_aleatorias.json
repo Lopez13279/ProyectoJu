@@ -1,0 +1,106 @@
+{
+    "nombre_ruta": "Ruta Prueba Norte-Sur",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "813c43d9-5306-4ece-a1a6-2514024d7559",
+      "7dcf5142-f4b2-46e2-9518-5bd7e9bd2a27",
+      "0c4f73eb-4714-4085-ba2b-34e54a8ce559",
+      "58bac772-d4bf-4992-8672-6d477e550aa0"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Occidental",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "8d03c22b-5edc-4258-9ee9-3e2bf384cd18",
+      "f1d0017c-78d0-4716-81d5-89eff6b1793e",
+      "15fcc2a7-f8d0-4c0b-a1af-5ee9499f4963"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Oriente Centro",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "302cb187-6406-4284-8690-28bd9f6ff314",
+      "a58452cc-d744-4ab5-a1aa-2ed1909282a4",
+      "44383574-3a9a-4a25-b3e5-f404ee288a7d",
+      "958bfdeb-dae0-4d64-97a9-5bfe0b93872e"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Sur Industrial",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "99609a06-23ba-4a0e-97b8-bd7f93a66fcf",
+      "d6e74a5a-8848-473b-870c-e827e8335cc0",
+      "faf26a06-e494-4aca-8e2b-d12f50dd7310"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Central",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "a7b8b8d4-08af-4d95-a125-7c8bfc232c89",
+      "da689409-e226-42d4-8f37-4d1a94879dc8",
+      "1ce69d8c-2a5a-4f6d-9554-5b92d7d65209",
+      "f4d3aa43-ce62-4cc2-95cb-c9d217277855"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Sur-Oeste",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "59c78f97-d177-4edb-9d60-bab94306db6c",
+      "dc6905d4-55fb-494a-8086-34a70a6c65d9",
+      "fbfd2620-175c-4f37-947e-f4d7d87c4c42",
+      "2bd55780-4e61-4bb8-a78a-42e8f19d586f"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Perimetral",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "2a164e05-0274-41f7-8af8-cc2ff88b3948",
+      "4dd5de6e-ea8b-444d-b02d-2de99b4ae75b",
+      "4799e269-21fa-4cd5-8ac1-146327ac2eda",
+      "c56cedfd-93ae-45a2-8357-b9af2aca76e7"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Norte Comercial",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "a50514d4-bfb0-43cb-922e-686674b26573",
+      "02c12cdc-a7d2-4f04-909b-b75e1585e67c",
+      "e82d0051-e0c8-4e5e-9bdf-802f1e54c366",
+      "2a1727d6-866e-4ef3-b2fc-f73892e5e4a9"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Extensa Urbana",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "4f868bbe-fa92-432e-863b-511ab5e7bf57",
+      "5b576a90-8789-44f0-970f-671f37b6a8da",
+      "e8856b21-8048-432a-8867-749b5bd59abb"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Este Panorámica",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "4a8c4673-352e-4dd5-8c31-352c857cd1a3",
+      "5fd8b315-10b0-49a6-9513-b7ec06369a1c",
+      "1e2f8eb1-2b10-4940-b061-70d28acdb210",
+      "10c1bedc-8830-4720-8cde-95fcf5012d9a"
+    ]
+  },
+  {
+    "nombre_ruta": "Ruta Prueba Suram",
+    "perfil_id": "449c1a48-cbb1-4376-8fe1-140c36b894bf",
+    "calles_ids": [
+      "ee6bc714-f0c0-4eba-915c-d09d62888faf",
+      "7e033558-32b4-4e0a-be76-28de4737c8fc",
+      "aefd705c-ab57-4f69-9b32-4cfe4bb8134d"
+    ]
+  }

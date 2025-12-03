@@ -1,0 +1,9 @@
+{
+  "name": "Proyecto Buenaventura",
+  "short_name": "Buenaventura",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1d6f43",
+  "theme_color": "#1d6f43",
+  "icons": []
+}
