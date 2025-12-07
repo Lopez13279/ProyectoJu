@@ -191,6 +191,12 @@ export class DashboardPage implements OnInit, OnDestroy {
   /** Indica si el GPS tracking está activo */
   readonly isTracking = signal<boolean>(false);
 
+  /** Suscripción a las actualizaciones de posición */
+  private trackingSubscription: any = null;
+
+  /** Intervalo para enviar posiciones al backend */
+  private trackingInterval: any = null;
+
   /**
    * Constructor
    * Registra los íconos de Ionic que se usarán en el template
@@ -212,22 +218,6 @@ export class DashboardPage implements OnInit, OnDestroy {
    */
   ngOnInit(): void {
     this.loadRoutes();
-
-    this.geolocationService
-      .getPositionUpdates()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((position: Position | null) => {
-        if (!position) {
-          return;
-        }
-        const coords: LatLngLiteral = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        };
-        this.mapCenter.set(coords);
-        this.appendPosition(coords);
-        this.enviarPosicion(coords);
-      });
   }
 
   /**
@@ -243,6 +233,14 @@ export class DashboardPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    if (this.trackingSubscription) {
+      this.trackingSubscription.unsubscribe();
+      this.trackingSubscription = null;
+    }
+    if (this.trackingInterval) {
+      clearInterval(this.trackingInterval);
+      this.trackingInterval = null;
+    }
   }
 
   // === GETTERS PARA TEMPLATE ===
@@ -357,6 +355,31 @@ export class DashboardPage implements OnInit, OnDestroy {
       this.positionsSignal.set([]);
       await this.geolocationService.startTracking({ enableHighAccuracy: true, minDistance: 5 });
       this.isTracking.set(true);
+      // Suscribirse a posiciones solo durante el recorrido
+      if (this.trackingSubscription) {
+        this.trackingSubscription.unsubscribe();
+      }
+      this.trackingSubscription = this.geolocationService
+        .getPositionUpdates()
+        .subscribe((position: Position | null) => {
+          if (!position) return;
+          const coords: LatLngLiteral = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          };
+          this.mapCenter.set(coords);
+          this.appendPosition(coords);
+        });
+      // Enviar posición cada 5 segundos
+      if (this.trackingInterval) {
+        clearInterval(this.trackingInterval);
+      }
+      this.trackingInterval = setInterval(() => {
+        const positions = this.positionsSignal();
+        if (positions.length > 0) {
+          this.enviarPosicion(positions[positions.length - 1]);
+        }
+      }, 5000);
       await this.presentToast('Recorrido iniciado', 'success');
     } catch (error) {
       await this.presentToast('No se pudo iniciar el recorrido', 'danger');
@@ -391,9 +414,17 @@ export class DashboardPage implements OnInit, OnDestroy {
     }
 
     try {
-  await firstValueFrom(this.recorridosService.finalizar(activo.id));
+      await firstValueFrom(this.recorridosService.finalizar(activo.id));
       await this.geolocationService.stopTracking();
       this.isTracking.set(false);
+      if (this.trackingSubscription) {
+        this.trackingSubscription.unsubscribe();
+        this.trackingSubscription = null;
+      }
+      if (this.trackingInterval) {
+        clearInterval(this.trackingInterval);
+        this.trackingInterval = null;
+      }
       this.activeRecorrido.set(null);
       this.selectedRoute.set(null);
       this.selectedRouteColor.set('#1d6f43');
