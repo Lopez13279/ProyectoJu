@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ExternalApiService;
+use App\Services\GeoJsonService;
 use App\Services\ProfileResolverService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,8 @@ class RutaController extends Controller
 {
     public function __construct(
         private readonly ExternalApiService $externalApi,
-        private readonly ProfileResolverService $profileResolver
+        private readonly ProfileResolverService $profileResolver,
+        private readonly GeoJsonService $geoJsonService
     ) {
     }
 
@@ -64,5 +66,40 @@ class RutaController extends Controller
         $perfilId = $this->profileResolver->resolve($request->query('perfil_id'));
         $this->externalApi->deleteRuta($rutaId, $perfilId);
         return response()->json(status: 204);
+    }
+
+    /**
+     * Obtiene todas las rutas en formato GeoJSON FeatureCollection.
+     *
+     * @param Request $request
+     * @return JsonResponse FeatureCollection de rutas como LineString
+     */
+    public function indexGeojson(Request $request): JsonResponse
+    {
+        $perfilId = $this->profileResolver->resolve($request->query('perfil_id'));
+        $rutas = $this->externalApi->listRutas($perfilId);
+
+        $geojson = $this->geoJsonService->rutasToGeoJson(
+            is_array($rutas) ? $rutas : [$rutas]
+        );
+
+        return response()->json($geojson);
+    }
+
+    /**
+     * Obtiene una ruta específica en formato GeoJSON Feature.
+     *
+     * @param string $rutaId
+     * @param Request $request
+     * @return JsonResponse Feature GeoJSON de la ruta
+     */
+    public function showGeojson(string $rutaId, Request $request): JsonResponse
+    {
+        $perfilId = $this->profileResolver->resolve($request->query('perfil_id'));
+        $ruta = $this->externalApi->getRuta($rutaId, $perfilId);
+
+        $geojson = $this->geoJsonService->rutaToGeoJson($ruta);
+
+        return response()->json($geojson);
     }
 }

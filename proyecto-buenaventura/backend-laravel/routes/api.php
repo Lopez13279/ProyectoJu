@@ -14,13 +14,17 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/vehiculos', [VehiculoController::class, 'index']);
     Route::post('/vehiculos', [VehiculoController::class, 'store']);
+    Route::get('/vehiculos/geojson', [VehiculoController::class, 'indexGeojson']);
     Route::get('/vehiculos/{vehiculo}', [VehiculoController::class, 'show']);
+    Route::get('/vehiculos/{vehiculo}/geojson', [VehiculoController::class, 'showGeojson']);
     Route::put('/vehiculos/{vehiculo}', [VehiculoController::class, 'update']);
     Route::delete('/vehiculos/{vehiculo}', [VehiculoController::class, 'destroy']);
 
     Route::get('/rutas', [RutaController::class, 'index']);
     Route::post('/rutas', [RutaController::class, 'store']);
+    Route::get('/rutas/geojson', [RutaController::class, 'indexGeojson']);
     Route::get('/rutas/{ruta}', [RutaController::class, 'show']);
+    Route::get('/rutas/{ruta}/geojson', [RutaController::class, 'showGeojson']);
     Route::put('/rutas/{ruta}', [RutaController::class, 'update']);
     Route::delete('/rutas/{ruta}', [RutaController::class, 'destroy']);
 

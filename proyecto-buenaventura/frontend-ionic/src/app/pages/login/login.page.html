@@ -8,8 +8,8 @@
       <ion-card-content>
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <ion-item>
-            <ion-label position="stacked">Placa del vehículo</ion-label>
-            <ion-input formControlName="placa" placeholder="ABC-123" autocapitalize="characters"></ion-input>
+            <ion-label position="stacked" id="placa-label">Placa del vehículo</ion-label>
+            <ion-input aria-labelledby="placa-label" formControlName="placa" placeholder="ABC-123" autocapitalize="characters"></ion-input>
           </ion-item>
           <ion-note color="danger" *ngIf="form.controls.placa.invalid && form.controls.placa.touched">
             La placa debe tener formato ABC-123.

@@ -18,8 +18,8 @@
         </ion-card-header>
         <ion-card-content>
           <ion-item lines="none" class="select-item">
-            <ion-label position="stacked">Selecciona una ruta</ion-label>
             <ion-select 
+              label="Selecciona una ruta"
               placeholder="Elige ruta de recolección" 
               #routeId 
               interface="action-sheet"
@@ -29,6 +29,16 @@
                 {{ route.nombre_ruta }}
               </ion-select-option>
             </ion-select>
+          </ion-item>
+
+          <ion-item lines="none" class="simulacion-toggle">
+            <ion-toggle
+              label="Simular recorrido"
+              [checked]="simularRecorrido()"
+              (ionChange)="simularRecorrido.set($event.detail.checked)"
+              color="tertiary"
+              [disabled]="isTracking()"
+            ></ion-toggle>
           </ion-item>
 
           <ion-button

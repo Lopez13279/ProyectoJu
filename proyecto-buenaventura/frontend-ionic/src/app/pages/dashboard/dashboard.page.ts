@@ -51,6 +51,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonBadge,
+  IonToggle,
   ToastController 
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -131,7 +132,8 @@ function generateRandomColor(): string {
     IonBadge,
     RouteSelectorComponent, 
     MapComponent, 
-    PositionTrackerComponent
+    PositionTrackerComponent,
+    IonToggle
   ],
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss'],
@@ -197,6 +199,9 @@ export class DashboardPage implements OnInit, OnDestroy {
   /** Intervalo para enviar posiciones al backend */
   private trackingInterval: any = null;
 
+  simularRecorrido = signal<boolean>(false);
+  private simulacionInterval: any = null;
+
   /**
    * Constructor
    * Registra los íconos de Ionic que se usarán en el template
@@ -240,6 +245,10 @@ export class DashboardPage implements OnInit, OnDestroy {
     if (this.trackingInterval) {
       clearInterval(this.trackingInterval);
       this.trackingInterval = null;
+    }
+    if (this.simulacionInterval) {
+      clearInterval(this.simulacionInterval);
+      this.simulacionInterval = null;
     }
   }
 
@@ -352,10 +361,11 @@ export class DashboardPage implements OnInit, OnDestroy {
 
       this.activeRecorrido.set(recorridoConRelaciones);
       console.log('🚗 Recorrido con relaciones:', recorridoConRelaciones);
+      console.log('🗺️ Ruta shape:', recorridoConRelaciones.ruta?.shape);
       this.positionsSignal.set([]);
       await this.geolocationService.startTracking({ enableHighAccuracy: true, minDistance: 5 });
       this.isTracking.set(true);
-      // Suscribirse a posiciones solo durante el recorrido
+      // Suscribirse a posiciones GPS (actualiza la señal)
       if (this.trackingSubscription) {
         this.trackingSubscription.unsubscribe();
       }
@@ -363,23 +373,29 @@ export class DashboardPage implements OnInit, OnDestroy {
         .getPositionUpdates()
         .subscribe((position: Position | null) => {
           if (!position) return;
-          const coords: LatLngLiteral = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude
-          };
-          this.mapCenter.set(coords);
-          this.appendPosition(coords);
+          if (!this.simularRecorrido()) {
+            const coords: LatLngLiteral = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
+            };
+            this.mapCenter.set(coords);
+            this.appendPosition(coords);
+          }
         });
-      // Enviar posición cada 5 segundos
+      // Enviar posición cada 5 segundos (solo si NO es simulación)
       if (this.trackingInterval) {
         clearInterval(this.trackingInterval);
       }
-      this.trackingInterval = setInterval(() => {
-        const positions = this.positionsSignal();
-        if (positions.length > 0) {
-          this.enviarPosicion(positions[positions.length - 1]);
-        }
-      }, 5000);
+      if (!this.simularRecorrido()) {
+        this.trackingInterval = setInterval(() => {
+          const positions = this.positionsSignal();
+          if (positions.length > 0) {
+            this.enviarPosicion(positions[positions.length - 1]);
+          }
+        }, 5000);
+      } else {
+        this.iniciarSimulacionRecorrido();
+      }
       await this.presentToast('Recorrido iniciado', 'success');
     } catch (error) {
       await this.presentToast('No se pudo iniciar el recorrido', 'danger');
@@ -424,6 +440,10 @@ export class DashboardPage implements OnInit, OnDestroy {
       if (this.trackingInterval) {
         clearInterval(this.trackingInterval);
         this.trackingInterval = null;
+      }
+      if (this.simulacionInterval) {
+        clearInterval(this.simulacionInterval);
+        this.simulacionInterval = null;
       }
       this.activeRecorrido.set(null);
       this.selectedRoute.set(null);
@@ -472,7 +492,16 @@ export class DashboardPage implements OnInit, OnDestroy {
   private enviarPosicion(position: LatLngLiteral): void {
     const activo = this.activeRecorrido();
     const session = this.authService.getSession();
+    
+    console.log('📍 enviarPosicion:', { 
+      position, 
+      tieneRecorrido: !!activo, 
+      tieneSesion: !!session,
+      recorridoId: activo?.id 
+    });
+    
     if (!activo || !session) {
+      console.warn('❌ No se envió posición - Recorrido:', !!activo, 'Sesión:', !!session);
       return;
     }
 
@@ -485,6 +514,7 @@ export class DashboardPage implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('✅ Posición registrada:', position);
           this.actualizarProximidad(position);
         },
         error: (error: unknown) => {
@@ -605,5 +635,65 @@ export class DashboardPage implements OnInit, OnDestroy {
         console.error('Error al cerrar sesión', error);
       }
     });
+  }
+
+  private iniciarSimulacionRecorrido(): void {
+    const recorrido = this.activeRecorrido();
+    console.log('🎬 Iniciando simulación de recorrido:', recorrido);
+    
+    if (!recorrido || !recorrido.ruta?.shape) {
+      console.warn('❌ No hay recorrido activo o shape no está disponible');
+      return;
+    }
+    
+    let shape;
+    try {
+      shape = JSON.parse(recorrido.ruta.shape);
+    } catch {
+      console.error('❌ Error parseando shape JSON');
+      return;
+    }
+    
+    let puntos: LatLngLiteral[] = [];
+    if (shape.type === 'LineString') {
+      puntos = shape.coordinates.map((coord: number[]) => ({ lat: coord[1], lng: coord[0] }));
+    } else if (Array.isArray(shape)) {
+      puntos = shape.map((coord: number[]) => ({ lat: coord[1], lng: coord[0] }));
+    }
+    
+    console.log('🗺️ Puntos de ruta para simulación:', puntos.length, puntos);
+    
+    if (!puntos.length) {
+      console.warn('❌ No hay puntos en la ruta');
+      return;
+    }
+    
+    // Reiniciar simulación desde el primer punto
+    if (this.simulacionInterval) {
+      clearInterval(this.simulacionInterval);
+      this.simulacionInterval = null;
+    }
+    
+    let idx = 0;
+    this.positionsSignal.set([]); // Limpiar posiciones previas
+    
+    this.simulacionInterval = setInterval(() => {
+      if (!this.simularRecorrido()) {
+        clearInterval(this.simulacionInterval);
+        this.simulacionInterval = null;
+        return;
+      }
+      if (idx < puntos.length) {
+        console.log(`🚗 Simulación paso ${idx + 1}/${puntos.length}:`, puntos[idx]);
+        this.mapCenter.set(puntos[idx]);
+        this.appendPosition(puntos[idx]);
+        this.enviarPosicion(puntos[idx]);
+        idx++;
+      } else {
+        console.log('✅ Simulación completada');
+        clearInterval(this.simulacionInterval);
+        this.simulacionInterval = null;
+      }
+    }, 5000);
   }
 }
